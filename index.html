@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en" class=""><head><script>window.livecodes = window.livecodes || {};</script><title>Attendance register </title><meta name="title" content="Attendance register "><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0"><link rel="stylesheet" href="./style.css"><script src="https://cdn.jsdelivr.net/npm/es-module-shims@1.10.0/dist/es-module-shims.js" async=""></script><script type="importmap">{
+  "imports": {}
+}</script></head><body>
+
+
+
+
+
+
+
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance Register - Dump Money Solution</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+    <style>
+      :root {
+        --primary-color: #4a5568; /* A more neutral, professional color */
+        --primary-hover: #2d3748;
+        --secondary-color: #f7fafc;
+        --text-color: #1a202c;
+        --text-light: #718096;
+        --border-color: #e2e8f0;
+        --background-color: #f9fafb;
+        --card-background: #ffffff;
+        --success-color: #38a169;
+        --danger-color: #c53030;
+        --warning-color: #dd6b20;
+        --font-family: 'Inter', sans-serif;
+        --border-radius: 0.5rem;
+        --box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+      }
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      body {
+        font-family: var(--font-family);
+        background-color: var(--background-color);
+        color: var(--text-color);
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        min-height: 100vh;
+        padding: 2rem 1rem;
+      }
+      #root { width: 100%; max-width: 1200px; }
+      .header {
+        text-align: center;
+        margin-bottom: 2rem;
+      }
+      .header h1 {
+        font-size: 2.25rem;
+        font-weight: 700;
+      }
+      .header p {
+        margin-top: 0.5rem;
+      }
+      .link { color:var(--primary-color); cursor:pointer; font-weight:500; text-decoration: none; }
+      .link:hover { text-decoration: underline; }
+      .btn { padding: 0.75rem 1.5rem; font-size: 1rem; border-radius: var(--border-radius); border: none; background-color: var(--primary-color); color: white; cursor: pointer; }
+      .btn:disabled { background-color: #a0aec0; cursor: not-allowed; }
+
+      .tabs {
+        display: flex;
+        border-bottom: 1px solid var(--border-color);
+        margin-bottom: 2rem;
+        flex-wrap: wrap;
+      }
+      .tab-btn {
+          padding: 1rem 1.5rem;
+          cursor: pointer;
+          font-weight: 600;
+          border: none;
+          background-color: transparent;
+          border-bottom: 3px solid transparent;
+          font-size: 1rem;
+          color: var(--text-light);
+      }
+      .tab-btn.active {
+          color: var(--primary-color);
+          border-bottom-color: var(--primary-color);
+      }
+      .tab-content {
+          display: none;
+      }
+      .tab-content.active {
+          display: block;
+      }
+
+      .controls {
+        background-color: var(--card-background);
+        padding: 1.5rem;
+        border-radius: var(--border-radius);
+        box-shadow: var(--box-shadow);
+        border: 1px solid var(--border-color);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 2rem;
+        flex-wrap: wrap;
+      }
+       .controls .form-group { display: flex; align-items: center; gap: 0.5rem;}
+      .controls label {
+        font-weight: 600;
+      }
+      .controls input[type="date"], .controls input[type="month"], .controls input[type="time"], .controls input[type="number"], .controls input[type="search"] {
+        padding: 0.75rem;
+        border-radius: var(--border-radius);
+        border: 1px solid var(--border-color);
+        font-size: 1rem;
+        font-family: inherit;
+      }
+      
+      .card {
+        background-color: var(--card-background);
+        border-radius: var(--border-radius);
+        box-shadow: var(--box-shadow);
+        border: 1px solid var(--border-color);
+        overflow: hidden;
+      }
+      .card-header {
+        padding: 1rem 1.5rem;
+        border-bottom: 1px solid var(--border-color);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+      }
+      .card-header h2 {
+        font-size: 1.25rem;
+        margin: 0;
+      }
+      .card-header .btn {
+        padding: 0.5rem 1rem; font-size: 0.9rem; border-radius: 0.25rem;
+      }
+      .summary-stat {
+        background-color: var(--secondary-color);
+        padding: 0.5rem 1rem;
+        border-radius: 99px;
+        font-weight: 600;
+        font-size: 0.9rem;
+      }
+      .summary-stat strong {
+        color: var(--primary-color);
+      }
+      
+      .table-container {
+        max-height: 60vh;
+        overflow-y: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      th, td {
+        padding: 1rem 1.5rem;
+        text-align: left;
+        border-bottom: 1px solid var(--border-color);
+        white-space: nowrap;
+      }
+      th {
+        background-color: #fcfcfd;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        color: var(--text-light);
+        position: sticky;
+        top: 0;
+        z-index: 1;
+      }
+      tbody tr:last-child td {
+        border-bottom: none;
+      }
+      .empty-state {
+        text-align: center;
+        padding: 3rem;
+        color: var(--text-light);
+      }
+      
+      tfoot {
+        font-weight: bold;
+        background-color: #fcfcfd;
+      }
+       .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+      .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(17, 24, 39, 0.6); display: none; justify-content: center; align-items: center; z-index: 1000; padding: 1rem; }
+      .modal-overlay.active { display: flex; }
+      .modal-content { background-color: var(--card-background); border-radius: var(--border-radius); width: 100%; max-width: 500px; }
+      .modal-header { display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.5rem; border-bottom: 1px solid var(--border-color); }
+      .modal-header h2 { font-size: 1.25rem; }
+      .btn-close { background: none; border: none; font-size: 2rem; cursor: pointer; color: var(--text-light); line-height: 1; }
+      .modal-body { padding: 1.5rem; }
+      .modal-footer { display: flex; justify-content: flex-end; gap: 1rem; padding: 1.5rem; border-top: 1px solid var(--border-color); background-color: var(--background-color); }
+      .modal-footer .btn { width: auto; }
+
+      @media print {
+          body * { visibility: hidden; }
+          #salary-report-printable-area, #salary-report-printable-area * { visibility: visible; }
+          #salary-report-printable-area { position: absolute; left: 0; top: 0; width: 100%; }
+          .card, .table-container, body, #root, .controls, .tabs, .header { border: none !important; box-shadow: none !important; max-height: none !important; overflow: visible !important; }
+          .card-header .btn { display: none; }
+          th, td { color: #000 !important; }
+      }
+    </style>
+
+
+    <div id="root">
+        <div class="header">
+            <h1>Attendance Register</h1>
+            <p><a href="./index.html" class="link" target="_top">Back to Home</a></p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="daily-register-content">Daily Register</button>
+            <button class="tab-btn" data-tab="salary-report-content">Salary Report</button>
+        </div>
+
+        <div id="daily-register-content" class="tab-content active">
+            <div class="controls">
+                <div class="form-group"><label for="attendance-date">Select Date:</label><input type="date" id="attendance-date"></div>
+                <div class="form-group"><label for="attendance-search">Search:</label><input type="search" id="attendance-search" placeholder="Enter staff name..."></div>
+            </div>
+            
+            <div id="manual-marking-card" class="card" style="margin-bottom: 2rem;">
+                <div class="card-header">
+                    <h2>Unmarked Staff</h2>
+                    <div class="form-group" style="flex-direction: row; margin-bottom: 0;">
+                        <input type="checkbox" id="select-all-unmarked" style="width: auto;">
+                        <label for="select-all-unmarked" style="margin-bottom: 0;">Select All</label>
+                    </div>
+                </div>
+                <div id="unmarked-staff-list" class="table-container" style="max-height: 25vh;">
+                    <div class="empty-state">Loading unmarked staff...</div>
+                </div>
+                <div class="card-header" style="border-top: 1px solid var(--border-color); border-bottom: none;">
+                    <p style="font-size: 0.9rem; color: var(--text-light); margin: 0;">With selected:</p>
+                    <div id="manual-marking-actions" style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                        <button id="manual-entry-btn" class="btn" style="background-color: var(--success-color); width: auto;" disabled="">Manual Entry</button>
+                        <button id="mark-absent-btn" class="btn" style="background-color: var(--danger-color); width: auto;" disabled="">Mark Absent</button>
+                        <button id="mark-leave-btn" class="btn" style="background-color: var(--warning-color); width: auto;" disabled="">Mark on Leave</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2>Attendance Log for <span id="display-date">Today</span></h2>
+                    <div class="summary-stat">Total Marked: <strong id="marked-count">0</strong></div>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Staff Name</th>
+                                <th>Time In</th>
+                                <th>Time Out</th>
+                                <th>Duration</th>
+                                <th>Status</th>
+                                <th>Method</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="attendance-table-body">
+                            <tr><td colspan="7" class="empty-state">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="salary-report-content" class="tab-content">
+            <div class="card" style="margin-bottom: 2rem;">
+                <div class="card-header"><h2>Salary Calculation Settings</h2></div>
+                <div style="padding: 1.5rem;">
+                    <form id="salary-settings-form">
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem;">
+                            <div class="form-group"><label for="shift-start-time">Shift Start Time</label><input type="time" id="shift-start-time" value="09:00"></div>
+                            <div class="form-group"><label for="shift-end-time">Shift End Time</label><input type="time" id="shift-end-time" value="18:00"></div>
+                            <div class="form-group"><label for="standard-work-hours">Standard Work Hours</label><input type="number" id="standard-work-hours" min="1" max="12" value="8"></div>
+                            <div class="form-group"><label for="grace-period">Grace Period (minutes)</label><input type="number" id="grace-period" min="0" value="10"></div>
+                            <div class="form-group"><label for="late-days-allowed">Late Days Allowed (per month)</label><input type="number" id="late-days-allowed" min="0" value="3"></div>
+                            <div class="form-group"><label for="deduction-days">Late Deduction (days)</label><input type="number" id="deduction-days" min="0" value="1"></div>
+                        </div>
+                        <button type="submit" class="btn" style="margin-top: 1rem; width:auto;">Save Settings</button>
+                    </form>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <h2>Monthly Salary Report</h2>
+                    <button id="print-report-btn" class="btn" style="display:none;">Print Report</button>
+                </div>
+                <div class="controls" style="margin-bottom: 0; border-radius: 0; box-shadow: none; border-top: 1px solid var(--border-color); border-bottom: 1px solid var(--border-color);">
+                    <div class="form-group"><label for="salary-month">Select Month:</label><input type="month" id="salary-month"></div>
+                    <button id="calculate-salary-btn" class="btn">Calculate Salaries</button>
+                </div>
+                <div id="salary-report-printable-area">
+                    <h2 id="report-title" style="text-align: center; padding: 1.5rem; display:none;"></h2>
+                    <div id="salary-report-container" class="table-container">
+                        <div class="empty-state">Select a month and click "Calculate Salaries" to generate a report.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Manual Entry Modal -->
+    <div id="entry-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header"><h2 id="entry-modal-title">Manual Entry</h2><button class="btn-close">×</button></div>
+            <form id="entry-form">
+                <div class="modal-body">
+                    <div style="margin-bottom: 1.5rem; background-color: #f7fafc; padding: 1rem; border-radius: 0.5rem;">
+                        <p><strong>Applying entry for:</strong></p>
+                        <ul id="entry-staff-names" style="list-style-type: none; padding-left: 0; font-weight: 500;"></ul>
+                    </div>
+                    <div class="form-group"><label for="time-in-input">Time In</label><input type="time" id="time-in-input" required=""></div>
+                    <div class="form-group"><label for="time-out-input">Time Out</label><input type="time" id="time-out-input"></div>
+                    <div class="form-group" id="pieces-completed-group" style="display:none;">
+                        <label for="pieces-completed-input">Pieces Completed</label>
+                        <input type="number" id="pieces-completed-input" min="0">
+                        <small style="color: var(--text-light);">This will only apply to piece-rate workers.</small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-close btn" style="background-color: var(--text-light);">Cancel</button>
+                    <button type="submit" class="btn">Save Entry</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+<script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js';
+    import { getFirestore, collection, query, where, onSnapshot, orderBy, Timestamp, getDocs, doc, setDoc, getDoc, updateDoc, deleteDoc, writeBatch } from 'https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore.js';
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyA2yF3_AdR-GFhkJudVQn5nMj2tjq7uRsA",
+      authDomain: "dump-money-cfd01.firebaseapp.com",
+      databaseURL: "https://dump-money-cfd01-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "dump-money-cfd01",
+      storageBucket: "dump-money-cfd01.appspot.com",
+      messagingSenderId: "589708288715",
+      appId: "1:589708288715:web:1031ab4eb2a767bf92314e",
+      measurementId: "G-8JPWPL06C0"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const dateInput = document.getElementById('attendance-date');
+    const searchInput = document.getElementById('attendance-search');
+    let dailyLogsCache = [];
+    let staffCache = [];
+    let salaryRulesCache = {};
+
+    const getLocalDateString = (date) => date.toISOString().split('T')[0];
+
+    const formatDuration = (milliseconds) => {
+        if (milliseconds < 0 || isNaN(milliseconds)) return '--';
+        const hours = Math.floor(milliseconds / 3600000);
+        const minutes = Math.floor((milliseconds % 3600000) / 60000);
+        return `${hours}h ${minutes}m`;
+    };
+
+    const renderManualMarking = (unmarkedStaff) => {
+        const listContainer = document.getElementById('unmarked-staff-list');
+        const actionBtns = document.querySelectorAll('#manual-marking-actions button');
+
+        if (unmarkedStaff.length === 0) {
+            listContainer.innerHTML = `<div class="empty-state">All staff have been marked for today.</div>`;
+            actionBtns.forEach(btn => btn.disabled = true);
+            return;
+        }
+
+        listContainer.innerHTML = `
+            <table style="width: 100%;">
+                <tbody>
+                    ${unmarkedStaff.map(staff => `
+                        <tr>
+                            <td style="width: 40px;"><input type="checkbox" class="unmarked-staff-checkbox" data-id="${staff.id}"></td>
+                            <td>${staff.name}</td>
+                            <td>${staff.mobile}</td>
+                        </tr>
+                    `).join('')}
+                </tbody>
+            </table>
+        `;
+    };
+
+    const renderAttendanceTable = (logs) => {
+        const searchTerm = searchInput.value.toLowerCase();
+        const filteredLogs = searchTerm ? logs.filter(log => log.staffName.toLowerCase().includes(searchTerm)) : logs;
+        
+        document.getElementById('marked-count').textContent = filteredLogs.length;
+        const tableBody = document.getElementById('attendance-table-body');
+        
+        if (filteredLogs.length === 0) {
+            tableBody.innerHTML = `<tr><td colspan="7" class="empty-state">No attendance recorded for this date/filter.</td></tr>`;
+            return;
+        }
+
+        tableBody.innerHTML = filteredLogs.map(log => {
+            const timeIn = log.timeIn ? log.timeIn.toDate() : null;
+            const timeOut = log.timeOut ? log.timeOut.toDate() : null;
+            const duration = timeIn && timeOut ? timeOut - timeIn : NaN;
+            
+            let statusHtml;
+            switch (log.status) {
+                case 'Absent':
+                    statusHtml = `<span style="color:var(--danger-color); font-weight: bold;">Absent</span>`;
+                    break;
+                case 'On Leave':
+                    statusHtml = `<span style="color:var(--warning-color); font-weight: bold;">On Leave</span>`;
+                    break;
+                case 'Present':
+                default:
+                    statusHtml = log.isLate ? `<span style="color:var(--danger-color)">Late</span>` : `<span style="color:var(--success-color)">On Time</span>`;
+            }
+
+            return `
+                <tr>
+                    <td>${log.staffName}</td>
+                    <td>${timeIn ? timeIn.toLocaleTimeString() : '--'}</td>
+                    <td>${timeOut ? timeOut.toLocaleTimeString() : '--'}</td>
+                    <td>${formatDuration(duration)}</td>
+                    <td>${statusHtml}</td>
+                    <td>${log.method || 'QR Scan'}</td>
+                    <td>
+                        <button class="btn" data-action="edit" data-id="${log.id}" style="padding:0.25rem 0.5rem;font-size:0.8rem; background-color: var(--warning-color); color: white; width:auto;">Edit</button>
+                        <button class="btn" data-action="delete" data-id="${log.id}" style="padding:0.25rem 0.5rem;font-size:0.8rem; background-color: var(--danger-color); width:auto; margin-left: 0.5rem;">Delete</button>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+    };
+
+    const loadDailyRegisterData = (date) => {
+        document.getElementById('display-date').textContent = date.toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+        
+        const startOfDay = new Date(date);
+        startOfDay.setHours(0, 0, 0, 0);
+
+        const q = query(collection(db, 'attendanceLogs'), where('date', '==', Timestamp.fromDate(startOfDay)));
+
+        onSnapshot(q, (snapshot) => {
+            dailyLogsCache = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+            
+            const markedStaffIds = new Set(dailyLogsCache.map(log => log.staffId));
+            const unmarkedStaff = staffCache.filter(staff => !markedStaffIds.has(staff.id));
+            
+            renderManualMarking(unmarkedStaff);
+            renderAttendanceTable(dailyLogsCache);
+        }, (error) => {
+            console.error("Error fetching attendance: ", error);
+            document.getElementById('attendance-table-body').innerHTML = `<tr><td colspan="7" class="empty-state" style="color:var(--danger-color);">Could not load data.</td></tr>`;
+        });
+    };
+
+    const fetchStaff = async () => {
+        const staffSnap = await getDocs(query(collection(db, 'staffMembers'), orderBy('name')));
+        staffCache = staffSnap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    };
+
+    document.getElementById('attendance-table-body').addEventListener('click', e => {
+        const btn = e.target.closest('button[data-id]');
+        if (!btn) return;
+        
+        const { action, id } = btn.dataset;
+
+        if (action === 'delete') {
+            if (confirm('Are you sure you want to delete this attendance entry?')) {
+                deleteDoc(doc(db, 'attendanceLogs', id)).catch(err => alert('Error: ' + err.message));
+            }
+        } else if (action === 'edit') {
+            const log = dailyLogsCache.find(l => l.id === id);
+            if (log) {
+                const staff = staffCache.find(s => s.id === log.staffId);
+                const modal = document.getElementById('entry-modal');
+                const form = modal.querySelector('#entry-form');
+                form.reset();
+
+                modal.querySelector('#entry-modal-title').textContent = `Edit Entry for ${log.staffName}`;
+                modal.querySelector('#entry-staff-names').innerHTML = `<li>${log.staffName}</li>`;
+                
+                if (log.timeIn) {
+                    const timeIn = log.timeIn.toDate();
+                    form.querySelector('#time-in-input').value = `${String(timeIn.getHours()).padStart(2, '0')}:${String(timeIn.getMinutes()).padStart(2, '0')}`;
+                }
+                if (log.timeOut) {
+                    const timeOut = log.timeOut.toDate();
+                    form.querySelector('#time-out-input').value = `${String(timeOut.getHours()).padStart(2, '0')}:${String(timeOut.getMinutes()).padStart(2, '0')}`;
+                }
+
+                const piecesGroup = modal.querySelector('#pieces-completed-group');
+                if (staff && staff.employeeType === 'piece_rate') {
+                    piecesGroup.style.display = 'flex';
+                    form.querySelector('#pieces-completed-input').value = log.piecesCompleted || '';
+                } else {
+                    piecesGroup.style.display = 'none';
+                }
+                
+                const submitBtn = modal.querySelector('button[type="submit"]');
+                submitBtn.dataset.docId = id; 
+                delete submitBtn.dataset.staffIds;
+
+                modal.classList.add('active');
+            }
+        }
+    });
+
+    document.getElementById('entry-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = e.target.querySelector('button[type="submit"]');
+        const docIdForUpdate = btn.dataset.docId;
+        const selectedStaffIds = JSON.parse(btn.dataset.staffIds || '[]');
+
+        const timeIn = document.getElementById('time-in-input').value;
+        const timeOut = document.getElementById('time-out-input').value;
+        const pieces = document.getElementById('pieces-completed-input').value;
+        const selectedDate = new Date(dateInput.value);
+        selectedDate.setHours(0, 0, 0, 0);
+        const dateStr = getLocalDateString(selectedDate);
+
+        if (!timeIn) return alert('Time In is required.');
+        
+        btn.disabled = true;
+
+        try {
+            if (docIdForUpdate) { // Handle EDIT
+                const docRef = doc(db, 'attendanceLogs', docIdForUpdate);
+                const log = dailyLogsCache.find(l => l.id === docIdForUpdate);
+                const staff = staffCache.find(s => s.id === log.staffId);
+                
+                const data = {
+                    timeIn: Timestamp.fromDate(new Date(`${dateStr}T${timeIn}`))
+                };
+
+                if (timeOut) {
+                    data.timeOut = Timestamp.fromDate(new Date(`${dateStr}T${timeOut}`));
+                } else {
+                    data.timeOut = null;
+                }
+
+                if (staff && staff.employeeType === 'piece_rate' && pieces) {
+                    data.piecesCompleted = Number(pieces);
+                }
+
+                await setDoc(docRef, data, { merge: true });
+
+            } else { // Handle CREATE
+                const batch = writeBatch(db);
+                const timeInTimestamp = Timestamp.fromDate(new Date(`${dateStr}T${timeIn}`));
+
+                for (const staffId of selectedStaffIds) {
+                    const staff = staffCache.find(s => s.id === staffId);
+                    const docId = `${dateStr}_${staffId}`;
+                    const docRef = doc(db, 'attendanceLogs', docId);
+
+                    const data = {
+                        staffId, staffName: staff.name, date: Timestamp.fromDate(selectedDate),
+                        method: 'Manual Entry', status: 'Present', timeIn: timeInTimestamp
+                    };
+
+                    if (timeOut) data.timeOut = Timestamp.fromDate(new Date(`${dateStr}T${timeOut}`));
+                    if (staff.employeeType === 'piece_rate' && pieces) data.piecesCompleted = Number(pieces);
+                    
+                    batch.set(docRef, data, { merge: true });
+                }
+                await batch.commit();
+            }
+            document.getElementById('entry-modal').classList.remove('active');
+        } catch (error) {
+            alert('Error saving entry: ' + error.message);
+        } finally {
+            btn.disabled = false;
+            delete btn.dataset.docId;
+            delete btn.dataset.staffIds;
+        }
+    });
+
+    const handleManualMarking = async (status) => {
+        const selectedDate = new Date(dateInput.value);
+        selectedDate.setHours(0, 0, 0, 0);
+        
+        const selectedCheckboxes = document.querySelectorAll('.unmarked-staff-checkbox:checked');
+        if (selectedCheckboxes.length === 0) return alert("Please select at least one staff member.");
+
+        const actionBtn = document.getElementById(`mark-${status.toLowerCase().replace(' ', '-')}-btn`);
+        actionBtn.disabled = true;
+
+        try {
+            const batch = writeBatch(db);
+            const dateStr = getLocalDateString(selectedDate);
+            
+            for (const checkbox of selectedCheckboxes) {
+                const staffId = checkbox.dataset.id;
+                const staff = staffCache.find(s => s.id === staffId);
+                const docId = `${dateStr}_${staffId}`;
+                const docRef = doc(db, 'attendanceLogs', docId);
+                
+                let data = {
+                    staffId,
+                    staffName: staff.name,
+                    date: Timestamp.fromDate(selectedDate),
+                    status,
+                    method: `Manual ${status}`
+                };
+                batch.set(docRef, data, { merge: true });
+            }
+            await batch.commit();
+        } catch (error) {
+            alert(`Error marking staff: ${error.message}`);
+        } finally {
+            actionBtn.disabled = false;
+        }
+    };
+
+    document.getElementById('manual-entry-btn').addEventListener('click', () => {
+        const selectedCheckboxes = document.querySelectorAll('.unmarked-staff-checkbox:checked');
+        if (selectedCheckboxes.length === 0) return alert("Please select at least one staff member.");
+        
+        const staffIds = Array.from(selectedCheckboxes).map(cb => cb.dataset.id);
+        const selectedStaff = staffCache.filter(s => staffIds.includes(s.id));
+        const hasPieceRateWorker = selectedStaff.some(s => s.employeeType === 'piece_rate');
+
+        const modal = document.getElementById('entry-modal');
+        const form = modal.querySelector('#entry-form');
+        form.reset();
+        
+        modal.querySelector('#entry-modal-title').textContent = 'Manual Entry';
+        modal.querySelector('#entry-staff-names').innerHTML = selectedStaff.map(s => `<li>${s.name}</li>`).join('');
+        modal.querySelector('#pieces-completed-group').style.display = hasPieceRateWorker ? 'flex' : 'none';
+        
+        const submitBtn = modal.querySelector('button[type="submit"]');
+        submitBtn.dataset.staffIds = JSON.stringify(staffIds);
+        delete submitBtn.dataset.docId;
+        
+        modal.classList.add('active');
+    });
+
+    document.querySelectorAll('.btn-close').forEach(btn => btn.addEventListener('click', () => document.getElementById('entry-modal').classList.remove('active')));
+
+    document.getElementById('mark-absent-btn').addEventListener('click', () => handleManualMarking('Absent'));
+    document.getElementById('mark-leave-btn').addEventListener('click', () => handleManualMarking('On Leave'));
+
+    document.getElementById('unmarked-staff-list').addEventListener('change', () => {
+        const anyChecked = document.querySelector('.unmarked-staff-checkbox:checked');
+        document.querySelectorAll('#manual-marking-actions button').forEach(btn => btn.disabled = !anyChecked);
+    });
+
+    document.getElementById('select-all-unmarked').addEventListener('change', (e) => {
+        document.querySelectorAll('.unmarked-staff-checkbox').forEach(cb => cb.checked = e.target.checked);
+        document.getElementById('unmarked-staff-list').dispatchEvent(new Event('change'));
+    });
+
+    const setupTabs = () => {
+        document.querySelectorAll('.tab-btn').forEach(button => {
+            button.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+                button.classList.add('active');
+                document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+                document.getElementById(button.dataset.tab).classList.add('active');
+            });
+        });
+    };
+
+    const getDaysInMonth = (year, month) => new Date(year, month, 0).getDate();
+
+    document.getElementById('salary-settings-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = e.target.querySelector('button');
+        btn.disabled = true;
+        try {
+            salaryRulesCache = {
+                shiftStartTime: document.getElementById('shift-start-time').value,
+                shiftEndTime: document.getElementById('shift-end-time').value,
+                standardWorkHours: parseFloat(document.getElementById('standard-work-hours').value),
+                gracePeriod: parseInt(document.getElementById('grace-period').value),
+                lateDaysAllowed: parseInt(document.getElementById('late-days-allowed').value),
+                deductionDays: parseInt(document.getElementById('deduction-days').value),
+            };
+            await setDoc(doc(db, 'settings', 'salaryRules'), salaryRulesCache);
+            alert('Salary rules saved successfully!');
+        } catch (error) {
+            alert('Error saving rules: ' + error.message);
+        } finally {
+            btn.disabled = false;
+        }
+    });
+
+    document.getElementById('calculate-salary-btn').addEventListener('click', async () => {
+        const monthInput = document.getElementById('salary-month').value;
+        if (!monthInput) return alert("Please select a month.");
+
+        const btn = document.getElementById('calculate-salary-btn');
+        const container = document.getElementById('salary-report-container');
+        const printBtn = document.getElementById('print-report-btn');
+        const reportTitle = document.getElementById('report-title');
+        
+        btn.disabled = true; btn.textContent = 'Calculating...';
+        container.innerHTML = `<div class="empty-state">Generating report...</div>`;
+        printBtn.style.display = 'none';
+
+        try {
+            if (Object.keys(salaryRulesCache).length === 0) await loadSalaryRules();
+            const rules = salaryRulesCache;
+
+            const [year, month] = monthInput.split('-').map(Number);
+            const daysInMonth = getDaysInMonth(year, month);
+            const startDate = new Date(year, month - 1, 1);
+            const endDate = new Date(year, month, 1);
+
+            reportTitle.textContent = `Salary Report for ${startDate.toLocaleString('default', { month: 'long', year: 'numeric' })}`;
+            reportTitle.style.display = 'block';
+
+            const attendanceSnap = await getDocs(query(collection(db, 'attendanceLogs'), where('date', '>=', Timestamp.fromDate(startDate)), where('date', '<', Timestamp.fromDate(endDate))));
+            
+            const attendanceByStaff = attendanceSnap.docs.reduce((acc, doc) => {
+                const log = doc.data();
+                if (!acc[log.staffId]) acc[log.staffId] = [];
+                acc[log.staffId].push(log);
+                return acc;
+            }, {});
+            
+            let salaryData = [];
+            let grandTotalSalary = 0;
+
+            for (const staff of staffCache) {
+                const staffAttendance = attendanceByStaff[staff.id] || [];
+                let rowData = { name: staff.name, type: staff.employeeType, presentDays: 0, totalHours: 0, overtimeHours: 0, grossPay: 0, overtimePay: 0, deduction: 0, piecesDone: 'N/A', netSalary: 0 };
+
+                if (staff.employeeType === 'salaried') {
+                    const presentDays = staffAttendance.filter(l => l.status === 'Present').length;
+                    const leaveDays = staffAttendance.filter(l => l.status === 'On Leave').length;
+                    const lateDays = staffAttendance.filter(log => log.status === 'Present' && log.isLate).length;
+                    const paidDays = presentDays + leaveDays;
+                    rowData.presentDays = presentDays;
+                    
+                    const monthlySalary = staff.monthlySalary || 0;
+                    const perDayRate = daysInMonth > 0 ? monthlySalary / daysInMonth : 0;
+                    rowData.grossPay = paidDays * perDayRate;
+                    
+                    const totalHoursWorked = staffAttendance.reduce((total, log) => {
+                        if (log.timeIn && log.timeOut) {
+                            return total + ((log.timeOut.toDate() - log.timeIn.toDate()) / 3600000);
+                        }
+                        return total;
+                    }, 0);
+                    rowData.totalHours = totalHoursWorked;
+
+                    const standardHoursForMonth = presentDays * (rules.standardWorkHours || 8);
+                    rowData.overtimeHours = Math.max(0, totalHoursWorked - standardHoursForMonth);
+                    rowData.overtimePay = rowData.overtimeHours * (staff.overtimeRate || 0);
+
+                    if (lateDays > rules.lateDaysAllowed) {
+                        rowData.deduction = rules.deductionDays * perDayRate;
+                    }
+                    
+                    rowData.netSalary = rowData.grossPay + rowData.overtimePay - rowData.deduction;
+
+                } else if (staff.employeeType === 'piece_rate') {
+                    const totalPieces = staffAttendance.reduce((sum, log) => sum + (log.piecesCompleted || 0), 0);
+                    rowData.piecesDone = totalPieces;
+                    rowData.netSalary = totalPieces * (staff.pieceRate || 0);
+                }
+
+                rowData.netSalary = Math.max(0, rowData.netSalary);
+                grandTotalSalary += rowData.netSalary;
+                salaryData.push(rowData);
+            }
+            
+            container.innerHTML = `
+                <table>
+                    <thead><tr>
+                        <th>Staff Name</th> <th>Type</th>
+                        <th style="text-align: right;">Present</th> <th style="text-align: right;">Total Hours</th>
+                        <th style="text-align: right;">OT Hours</th> <th style="text-align: right;">Gross Pay (₹)</th>
+                        <th style="text-align: right;">OT Pay (₹)</th> <th style="text-align: right;">Deductions (₹)</th>
+                        <th style="text-align: right;">Pieces Done</th> <th style="text-align: right;">Net Salary (₹)</th>
+                    </tr></thead>
+                    <tbody>${salaryData.map(d => `
+                        <tr>
+                            <td>${d.name}</td><td>${d.type.replace('_',' ')}</td>
+                            <td style="text-align: right;">${d.type === 'salaried' ? d.presentDays : 'N/A'}</td>
+                            <td style="text-align: right;">${d.totalHours.toFixed(1)}</td>
+                            <td style="text-align: right;">${d.overtimeHours.toFixed(1)}</td>
+                            <td style="text-align: right;">${d.grossPay.toFixed(2)}</td>
+                            <td style="text-align: right;">${d.overtimePay.toFixed(2)}</td>
+                            <td style="text-align: right;">${d.deduction.toFixed(2)}</td>
+                            <td style="text-align: right;">${d.piecesDone}</td>
+                            <td style="text-align: right; font-weight: bold;">${d.netSalary.toFixed(2)}</td>
+                        </tr>`).join('')}
+                    </tbody>
+                    <tfoot><tr>
+                        <td colspan="9" style="text-align: right;">Grand Total Paid</td>
+                        <td style="text-align: right;">₹${grandTotalSalary.toFixed(2)}</td>
+                    </tr></tfoot>
+                </table>`;
+            printBtn.style.display = 'inline-block';
+
+        } catch (error) {
+            console.error("Salary calculation error:", error);
+            container.innerHTML = `<div class="empty-state" style="color: red;">Error generating report: ${error.message}</div>`;
+        } finally {
+            btn.disabled = false; btn.textContent = 'Calculate Salaries';
+        }
+    });
+
+    document.getElementById('print-report-btn').addEventListener('click', () => window.print());
+
+    const loadSalaryRules = async () => {
+        const rulesDoc = await getDoc(doc(db, 'settings', 'salaryRules'));
+        if (rulesDoc.exists()) {
+            salaryRulesCache = rulesDoc.data();
+            document.getElementById('shift-start-time').value = salaryRulesCache.shiftStartTime || '09:00';
+            document.getElementById('shift-end-time').value = salaryRulesCache.shiftEndTime || '18:00';
+            document.getElementById('standard-work-hours').value = salaryRulesCache.standardWorkHours || 8;
+            document.getElementById('grace-period').value = salaryRulesCache.gracePeriod || 10;
+            document.getElementById('late-days-allowed').value = salaryRulesCache.lateDaysAllowed || 3;
+            document.getElementById('deduction-days').value = salaryRulesCache.deductionDays || 1;
+        }
+    };
+
+    const initialize = async () => {
+        setupTabs();
+        const today = new Date();
+        dateInput.value = getLocalDateString(today);
+        await fetchStaff();
+        loadDailyRegisterData(today);
+        
+        dateInput.addEventListener('change', (e) => loadDailyRegisterData(new Date(e.target.value)));
+        searchInput.addEventListener('input', () => renderAttendanceTable(dailyLogsCache));
+        await loadSalaryRules();
+    };
+
+    initialize();
+</script>
+
+<script src="./script.js"></script></body></html>
